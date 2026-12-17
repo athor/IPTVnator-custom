@@ -13,6 +13,8 @@ export type GlobalSearchResultSource =
 export interface GlobalSearchPaginationOptions {
     limit?: number;
     offset?: number;
+    nameOnly?: boolean;
+    grouped?: boolean;
 }
 
 export const GLOBAL_SEARCH_CONTENT_TYPES = {

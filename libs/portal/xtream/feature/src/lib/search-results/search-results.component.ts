@@ -1,3 +1,4 @@
+import { SearchLiveComponent } from './search-live.component';
 import {
     AfterViewInit,
     ChangeDetectionStrategy,
@@ -63,6 +64,7 @@ const IN_PORTAL_RESULTS_CHUNK = 60;
     selector: 'app-search-results',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
+        SearchLiveComponent,
         ContentCardComponent,
         FormsModule,
         MatButtonModule,
@@ -167,6 +169,13 @@ export class SearchResultsComponent implements AfterViewInit {
             : this.xtreamStore.searchResults()),
         ...this.additionalResults(),
     ]);
+    readonly selectedPlaylist = signal<string | null>(null);
+    readonly selectedGroup = computed(() => this.groupedResults().find(
+        group => group.playlistId === this.selectedPlaylist()
+    ) ?? this.groupedResults()[0]);
+    readonly selectedMedia = computed(() =>
+        this.selectedGroup()?.items.filter(item => item.type !== 'live') ?? []
+    );
     readonly groupedResults = computed(() =>
         groupResultsByPlaylistId(this.globalResults())
     );
@@ -397,6 +406,7 @@ export class SearchResultsComponent implements AfterViewInit {
         }
 
         const requestVersion = ++this.globalSearchRequestVersion;
+        const grouped = this.groupByPlaylist();
         const offset = append ? this.getCurrentGlobalSearchResults().length : 0;
 
         if (append) {
@@ -417,6 +427,8 @@ export class SearchResultsComponent implements AfterViewInit {
                 effectiveExcludeHidden,
                 undefined,
                 {
+                    nameOnly: true,
+                    grouped,
                     limit: GLOBAL_SEARCH_PAGE_SIZE + 1,
                     offset,
                 }
@@ -427,12 +439,12 @@ export class SearchResultsComponent implements AfterViewInit {
             }
 
             if (results && Array.isArray(results)) {
-                const visibleResults = results.slice(
+                const visibleResults = grouped ? results : results.slice(
                     0,
                     GLOBAL_SEARCH_PAGE_SIZE
                 );
                 this.hasMoreGlobalResults.set(
-                    results.length > GLOBAL_SEARCH_PAGE_SIZE
+                    !grouped && results.length > GLOBAL_SEARCH_PAGE_SIZE
                 );
                 this.xtreamStore.setGlobalSearchResults(
                     append
@@ -536,6 +548,9 @@ export class SearchResultsComponent implements AfterViewInit {
             SearchResultsComponent.GROUP_BY_STORAGE_KEY,
             String(value)
         );
+        if (this.isGlobalSearch && this.searchTerm().length >= this.minSearchLength) {
+            this.executeSearch();
+        }
     }
 
     toggleExcludeHidden(value: boolean) {

@@ -378,7 +378,8 @@ async function selectXtreamGlobalSearchCandidatesWithContentScan(
     searchTerm: string,
     types: string[],
     excludeHidden: boolean,
-    candidateLimit: number
+    candidateLimit: number,
+    nameFilter?: string
 ): Promise<XtreamGlobalSearchCandidate[]> {
     const conditions = [
         enabledXtreamCatalogCondition(),
@@ -386,7 +387,9 @@ async function selectXtreamGlobalSearchCandidatesWithContentScan(
             schema.content.type,
             types as Array<'live' | 'movie' | 'series'>
         ),
-        ...buildContentTitleSearchConditions(searchTerm),
+        ...(nameFilter === undefined
+            ? buildContentTitleSearchConditions(searchTerm)
+            : [sql`instr(lower(${schema.content.title}), ${nameFilter}) > 0`]),
     ];
 
     if (excludeHidden) {
@@ -540,7 +543,8 @@ function buildScoredM3uGlobalSearchResults(
     rows: readonly M3uPlaylistSearchRow[],
     searchTerm: string,
     excludeHidden = false,
-    maxResults = MAX_GLOBAL_SEARCH_CANDIDATE_LIMIT
+    maxResults = MAX_GLOBAL_SEARCH_CANDIDATE_LIMIT,
+    nameFilter?: string
 ): ScoredGlobalSearchResult<M3uGlobalSearchResult>[] {
     const results: ScoredGlobalSearchResult<M3uGlobalSearchResult>[] = [];
 
@@ -556,7 +560,9 @@ function buildScoredM3uGlobalSearchResults(
                 continue;
             }
 
-            const score = scoreM3uChannel(channel, searchTerm);
+            const score = nameFilter === undefined
+                ? scoreM3uChannel(channel, searchTerm)
+                : channel.name.toLowerCase().includes(nameFilter) ? 0 : null;
             if (score === null) {
                 continue;
             }
@@ -1178,13 +1184,18 @@ export async function globalSearch(
     }
 
     const pagination = normalizeGlobalSearchPagination(options);
+    const nameFilter = options?.nameOnly === true ? searchTerm.trim().toLowerCase() : undefined;
     const candidateLimit = getGlobalSearchCandidateLimit();
     const results: ScoredGlobalSearchResult[] = [];
 
     if (hasGlobalSearchSource(sources, GLOBAL_SEARCH_RESULT_SOURCES.Xtream)) {
         let candidates: XtreamGlobalSearchCandidate[];
 
-        if (shouldUseContentTitlePrefixIndex(searchTerm)) {
+        if (nameFilter !== undefined) {
+            candidates = await selectXtreamGlobalSearchCandidatesWithContentScan(
+                db, searchTerm, types, excludeHidden, -1, nameFilter
+            );
+        } else if (shouldUseContentTitlePrefixIndex(searchTerm)) {
             candidates = await selectXtreamGlobalSearchCandidatesWithTitleIndex(
                 db,
                 searchTerm,
@@ -1262,7 +1273,7 @@ export async function globalSearch(
                     (
                         item
                     ): ScoredGlobalSearchResult<XtreamGlobalSearchResult> | null => {
-                        const score = scoreSearchTextMatch(
+                        const score = nameFilter !== undefined ? 0 : scoreSearchTextMatch(
                             item.title ?? '',
                             searchTerm
                         );
@@ -1296,7 +1307,7 @@ export async function globalSearch(
         types.includes(GLOBAL_SEARCH_CONTENT_TYPES.Live) &&
         hasGlobalSearchSource(sources, GLOBAL_SEARCH_RESULT_SOURCES.M3u)
     ) {
-        let remaining = candidateLimit;
+        let remaining = nameFilter === undefined ? candidateLimit : Number.MAX_SAFE_INTEGER;
         for await (const rows of scanM3uSearchCandidates(
             db,
             searchTerm,
@@ -1306,7 +1317,8 @@ export async function globalSearch(
                 rows,
                 searchTerm,
                 excludeHidden,
-                remaining
+                remaining,
+                nameFilter
             );
             results.push(...matches);
             remaining -= matches.length;
@@ -1316,5 +1328,8 @@ export async function globalSearch(
         }
     }
 
+    if (nameFilter !== undefined && options?.grouped === true) {
+        return results.sort(compareScoredGlobalSearchResults).map(item => item.result);
+    }
     return paginateScoredResults(results, pagination);
 }

@@ -369,6 +369,14 @@ export class XtreamWorkspaceRouteSession {
             return;
         }
 
+        if (playlistId && isCurrent() && history.state?.syncSavedPlaylist === playlistId &&
+            this.xtreamStore.currentPlaylist()?.id === playlistId) {
+            const state = { ...history.state };
+            delete state.syncSavedPlaylist;
+            history.replaceState(state, '');
+            await this.xtreamStore.synchronizeSavedCatalog();
+            return;
+        }
         await this.initializeCurrentSectionContent(
             section,
             didBootstrapPlaylist,

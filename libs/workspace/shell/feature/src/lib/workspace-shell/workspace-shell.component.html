@@ -21,6 +21,8 @@
     <app-workspace-shell-rail
         [attr.inert]="drawerOpen ? '' : null"
         [isMacOS]="facade.isMacOS"
+        [canSync]="!!facade.activePlaylist()?.serverUrl && facade.canRefreshPlaylist()"
+        (syncCatalog)="facade.syncSavedCatalog()"
         [workspaceLinks]="facade.workspaceLinks()"
         [primaryContextLinks]="facade.primaryContextLinks()"
         [secondaryContextLinks]="facade.secondaryContextLinks()"

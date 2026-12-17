@@ -131,38 +131,31 @@
                                       }
                         }}
                     </h2>
-                    @for (group of groupedResults(); track group.playlistId) {
-                        <div class="playlist-group">
-                            <h3 class="playlist-title">
-                                <mat-icon>playlist_play</mat-icon>
-                                {{ group.playlistName }}
-                                <span class="item-count"
-                                    >({{
-                                        (group.items.length === 1
-                                            ? 'WORKSPACE.CONTEXT.ITEM_COUNT_ONE'
-                                            : 'WORKSPACE.CONTEXT.ITEM_COUNT_OTHER'
-                                        )
-                                            | translate
-                                                : { count: group.items.length }
-                                    }})</span
-                                >
-                            </h3>
-                            <div class="results-grid">
-                                @for (item of group.items; track item.id) {
-                                    <app-content-card
-                                        [allowPostersOnly]="false"
-                                        [posterUrl]="
-                                            item.poster_url ?? undefined
-                                        "
-                                        [title]="item.title"
-                                        [type]="getDisplayType(item)"
-                                        [showPlaceholder]="true"
-                                        (cardClick)="selectItem(item)"
-                                    />
-                                }
-                            </div>
+                    <div class="search-by-source">
+                        <div class="source-list">
+                            @for (group of groupedResults(); track group.playlistId) {
+                                <button type="button" class="nav-item"
+                                    [attr.aria-pressed]="group.playlistId === selectedGroup()?.playlistId"
+                                    (click)="selectedPlaylist.set(group.playlistId)">
+                                    <span>{{ group.playlistName }}</span>
+                                    <span>{{ group.items.length }}</span>
+                                </button>
+                            }
                         </div>
-                    }
+                        <div class="source-content">
+                            @if (selectedGroup(); as group) {
+                                <app-search-live [rows]="group.items" />
+                                <div class="results-grid">
+                                    @for (item of selectedMedia(); track item.id) {
+                                        <app-content-card [allowPostersOnly]="false"
+                                            [posterUrl]="item.poster_url ?? undefined"
+                                            [title]="item.title" [type]="getDisplayType(item)"
+                                            [showPlaceholder]="true" (cardClick)="selectItem(item)" />
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
                 </div>
             } @else {
                 <!-- Flat list -->

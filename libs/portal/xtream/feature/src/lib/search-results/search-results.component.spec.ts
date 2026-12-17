@@ -264,6 +264,22 @@ describe('SearchResultsComponent global search', () => {
         expect(store.searchResults()).toEqual(freshResults);
     });
 
+    it('keeps every grouped result and selects a playlist without another request', async () => {
+        const rows = Array.from({ length: 205 }, (_, index) =>
+            createSearchItem({ id: index + 1, playlist_id: String(index % 2) })
+        );
+        const db = TestBed.inject(DatabaseService) as unknown as { globalSearchContent: jest.Mock };
+        db.globalSearchContent.mockResolvedValueOnce(rows);
+        const component = TestBed.runInInjectionContext(() => new SearchResultsComponent());
+        component.groupByPlaylist.set(true);
+        await component.searchGlobal('test', ['live'], false);
+        expect(component.globalResults()).toHaveLength(205);
+        component.selectedPlaylist.set('1');
+        expect(component.selectedGroup()?.items).toHaveLength(102);
+        expect(component.hasMoreGlobalResults()).toBe(false);
+        expect(db.globalSearchContent).toHaveBeenCalledTimes(1);
+    });
+
     it('loads additional global search pages and appends them to existing results', async () => {
         const firstPage = Array.from({ length: 101 }, (_, index) =>
             createSearchItem({
@@ -289,6 +305,7 @@ describe('SearchResultsComponent global search', () => {
         const component = TestBed.runInInjectionContext(
             () => new SearchResultsComponent()
         );
+        component.groupByPlaylist.set(false);
         const store = TestBed.inject(XtreamStore) as unknown as MockXtreamStore;
 
         await component.searchGlobal('matrix', ['movie'], false);
@@ -299,6 +316,8 @@ describe('SearchResultsComponent global search', () => {
             false,
             undefined,
             {
+                nameOnly: true,
+                grouped: false,
                 limit: 101,
                 offset: 0,
             }
@@ -314,6 +333,8 @@ describe('SearchResultsComponent global search', () => {
             false,
             undefined,
             {
+                nameOnly: true,
+                grouped: false,
                 limit: 101,
                 offset: 100,
             }
@@ -377,6 +398,7 @@ describe('SearchResultsComponent global search', () => {
         const component = TestBed.runInInjectionContext(
             () => new SearchResultsComponent()
         );
+        component.groupByPlaylist.set(false);
         const store = TestBed.inject(XtreamStore) as unknown as MockXtreamStore;
         store.searchResults.set([createSearchItem({ id: 1, xtream_id: 1 })]);
         (
@@ -400,6 +422,8 @@ describe('SearchResultsComponent global search', () => {
             false,
             undefined,
             {
+                nameOnly: true,
+                grouped: false,
                 limit: 101,
                 offset: 1,
             }
@@ -427,6 +451,7 @@ describe('SearchResultsComponent global search', () => {
         const component = TestBed.runInInjectionContext(
             () => new SearchResultsComponent()
         );
+        component.groupByPlaylist.set(false);
         const store = TestBed.inject(XtreamStore) as unknown as MockXtreamStore;
 
         await component.searchGlobal('matrix', ['movie'], false);

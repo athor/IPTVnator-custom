@@ -543,6 +543,30 @@ describe('content.operations', () => {
         ]);
     });
 
+    it('keeps all grouped name matches and pages flat results', async () => {
+        const rows = Array.from({ length: 5101 }, (_, id) => ({
+            id, title: 'Sport TEST ' + id, type: 'live',
+            playlist_id: String(id % 5), playlist_name: 'List ' + (id % 5),
+        }));
+        const query = {
+            select: jest.fn().mockReturnThis(),
+            from: jest.fn().mockReturnThis(),
+            innerJoin: jest.fn().mockReturnThis(),
+            where: jest.fn().mockReturnThis(),
+            orderBy: jest.fn().mockReturnThis(),
+            limit: jest.fn().mockResolvedValue(rows),
+        };
+        const db = query as unknown as AppDatabase;
+        const search = (grouped: boolean) => globalSearch(
+            db, 'test', ['live'], false, ['xtream'],
+            { nameOnly: true, grouped, limit: 101, offset: grouped ? 0 : 100 }
+        );
+        const all = await search(true);
+        expect(all).toHaveLength(5101);
+        expect(query.limit).toHaveBeenCalledWith(-1);
+        expect(await search(false)).toEqual(all.slice(100, 201));
+    });
+
     it('uses the title index raw query path for short global search prefixes', async () => {
         const all = jest.fn().mockResolvedValue([
             {

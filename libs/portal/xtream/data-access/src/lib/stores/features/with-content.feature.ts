@@ -1402,6 +1402,15 @@ export function withContent() {
                 /**
                  * Initialize content (fetch categories and content)
                  */
+                async synchronizeSavedCatalog(): Promise<void> {
+                    const ctx = getCredentialsFromStore();
+                    if (!ctx || activeInitializationPromise || store.isCancellingImport() ||
+                        store.activeImportSessionId() || hasPendingRestoreOrReadFailure(ctx.playlistId)) return;
+                    clearCancelledPlaylistInitializationLock(ctx.playlistId);
+                    patchState(store, { contentInitBlockReason: null, isContentInitialized: false });
+                    await runContentInitialization(true);
+                },
+
                 async initializeContent(): Promise<void> {
                     await runContentInitialization();
                 },

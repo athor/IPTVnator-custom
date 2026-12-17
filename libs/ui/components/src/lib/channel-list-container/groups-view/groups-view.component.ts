@@ -110,7 +110,6 @@ interface FilteredGroupView {
         MenuItemRadioDirective,
         ResizableDirective,
         ScrollingModule,
-        TitleCasePipe,
         TranslatePipe,
     ],
 })
@@ -155,19 +154,19 @@ export class GroupsViewComponent {
      */
     readonly compact = input(false);
     readonly navMinWidth = computed(() =>
-        this.compact() ? COMPACT_GROUPS_NAV_WIDTH : 164
+        this.compact() ? COMPACT_GROUPS_NAV_WIDTH : 200
     );
     readonly navMaxWidth = computed(() =>
-        this.compact() ? COMPACT_GROUPS_NAV_WIDTH : 320
+        this.compact() ? COMPACT_GROUPS_NAV_WIDTH : 480
     );
     readonly navDefaultWidth = computed(() =>
-        this.compact() ? COMPACT_GROUPS_NAV_WIDTH : 208
+        this.compact() ? COMPACT_GROUPS_NAV_WIDTH : 264
     );
     /** A key of its own, so the pinned width never overwrites the sidebar's. */
     readonly navStorageKey = computed(() =>
         this.compact()
             ? 'm3u-groups-nav-width-fullscreen'
-            : 'm3u-groups-nav-width'
+            : 'm3u-groups-nav-width-v2'
     );
 
     /** EPG map for channel enrichment */

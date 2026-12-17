@@ -1,32 +1,25 @@
-# IPTVnator
+<img width="3453" height="1685" alt="sample" src="https://github.com/user-attachments/assets/25e67a81-6961-433b-a988-32635f8479da" />
+# IPTVnator Custom
 
-<p align="center">
-  <img src="./apps/web/src/assets/icons/favicon.256x256.png" width="96" height="96" alt="IPTVnator icon" />
-</p>
+## What's different from the official version?
 
-**A free, open-source IPTV player for macOS, Windows, Linux and the browser.**
-Bring your M3U playlists, Xtream Codes account or Stalker portal to watch live
-TV, browse movies and series, and pick up where you left off.
+- **Switch players above the video.** Choose Video.js, HTML5, ArtPlayer or Embedded MPV without opening Settings or leaving the current channel and category. Your choice is saved. Embedded MPV appears only on supported runtimes.
+- **See the actual playback resolution.** The displayed dimensions come from the decoder, rather than the channel's name. Windows native-view MPV also reports its decoded resolution.
+- **Open stream information.** A button above the video shows the available resolution, codecs, frame rate, bitrate, audio channels, container and buffer information, depending on what the player reports.
+- **Keep original M3U category names and order.** Category names retain their capitalization and follow the playlist's order.
+- **Read full category names.** Long labels wrap, and channel counts appear in rounded badges.
+- **Wider category and channel columns.** Resizable M3U group panes provide more room for names and logos. Channel logos remain visible in the grouped list.
 
-**[Download](https://4gray.github.io/iptvnator/download/)** ·
-[Website](https://4gray.github.io/iptvnator/) ·
-[Getting started](https://4gray.github.io/iptvnator/guides/) ·
-[Gallery](docs/screenshots.md)
+## Download and installation
 
-[![Release](https://img.shields.io/github/v/release/4gray/iptvnator)](https://github.com/4gray/iptvnator/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/4gray/iptvnator/ci.yml?branch=master&label=CI)](https://github.com/4gray/iptvnator/actions/workflows/ci.yml)
-[![Downloads](https://img.shields.io/github/downloads/4gray/iptvnator/total)](https://github.com/4gray/iptvnator/releases)
+**Windows x64:** [Download the custom ZIP](https://github.com/athor/IPTVnator-custom/releases/download/v0.25.0-custom.2/IPTVnator-custom-0.25.0.2-win-x64.zip) (about 295 MiB).
 
 ![IPTVnator live channels with the inline player and program timeline](./apps/website/public/screenshots/screenshot-player.webp)
 
-> [!IMPORTANT]
-> IPTVnator is a **player**: it does not provide or sell subscriptions, channels,
-> playlists or other media. Screenshots show demonstration content. Download
-> only from the [official website](https://4gray.github.io/iptvnator/) or
-> [GitHub Releases](https://github.com/4gray/iptvnator/releases).
-> [Learn about unofficial websites](https://4gray.github.io/iptvnator/blog/beware-unofficial-iptvnator-websites/).
+Personal playlists and accounts are not included.
+An existing Windows user profile may be reused if you already have IPTVnator installed.
 
-## Download
+[Release notes and SHA-256 checksums](https://github.com/athor/IPTVnator-custom/releases/tag/v0.25.0-custom.2) · [All custom releases](https://github.com/athor/IPTVnator-custom/releases)
 
 Get the latest stable desktop release from the
 [download page](https://4gray.github.io/iptvnator/download/) or

@@ -282,6 +282,22 @@ export class WorkspaceShellFacade {
         this.header.openAccountInfoFor(playlist);
     }
 
+    async syncSavedCatalog(): Promise<void> {
+        const playlist = this.activePlaylist();
+        if (!playlist?.serverUrl || !this.canRefreshPlaylist()) return;
+        const { XtreamStore } = await import('@iptvnator/portal/xtream/data-access');
+        if (this.destroyRef.destroyed || this.activePlaylist()?._id !== playlist._id ||
+            !this.canRefreshPlaylist()) return;
+        const store = this.injector.get(XtreamStore);
+        if (store.playlistId() === playlist._id && store.currentPlaylist()?.id === playlist._id) {
+            await store.synchronizeSavedCatalog();
+            return;
+        }
+        await this.router.navigate(['/workspace', 'xtreams', playlist._id, 'live'], {
+            state: { syncSavedPlaylist: playlist._id },
+        });
+    }
+
     refreshCurrentPlaylist(): void {
         this.header.refreshCurrentPlaylist();
     }

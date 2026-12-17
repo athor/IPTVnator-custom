@@ -7,10 +7,12 @@ import { AudioDecodeNoticeDirective } from './audio-decode-notice.directive';
 import { SecondStreamFloatingDirective } from '../second-stream/second-stream-floating.directive';
 import { SecondStreamComponent } from '../second-stream/second-stream.component';
 import { WebPlayerActivity } from './web-player-activity';
-import { TranslatePipe } from '@ngx-translate/core';
+import { createInlinePlayerTools, readInlinePlayerInfo } from './inline-player-tools';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PLAYBACK_ACTIVITY_EVENTS } from '@iptvnator/services/activity-events';
 import {
     Component,
+    afterNextRender,
     ElementRef,
     Injector,
     OnDestroy,
@@ -31,7 +33,7 @@ import {
     type PlaybackFallbackRequest,
 } from '@iptvnator/playback/util';
 import { PORTAL_EXTERNAL_PLAYBACK } from '@iptvnator/portal/shared/util';
-import { RuntimeCapabilitiesService, SettingsStore } from '@iptvnator/services';
+import { RuntimeCapabilitiesService, SettingsStore, injectTranslationTick } from '@iptvnator/services';
 import { PlaybackHistoryGate } from '@iptvnator/playback/data-access';
 import {
     VideoPlayer,
@@ -128,6 +130,9 @@ export class WebPlayerViewComponent implements OnDestroy {
     }
 
     protected readonly runtime = inject(RuntimeCapabilitiesService);
+    private readonly inlinePlayerTranslate = inject(TranslateService);
+    private readonly inlinePlayerLanguageTick = injectTranslationTick();
+    private inlinePlayerTools: ReturnType<typeof createInlinePlayerTools> | null = null;
     private readonly settingsStore = inject(SettingsStore);
     private readonly externalPlayback = inject(PORTAL_EXTERNAL_PLAYBACK, {
         optional: true,
@@ -397,6 +402,36 @@ export class WebPlayerViewComponent implements OnDestroy {
     readonly handleActivityEnded = this.playbackEvents.webEnded;
 
     constructor() {
+        const readInfo = () =>
+            readInlinePlayerInfo(
+                this.fullscreenSurface,
+                this.selectedPlayer(),
+                this.embeddedMpvPlayer()?.session?.() ?? null
+            );
+        afterNextRender(() => {
+            this.inlinePlayerTools = createInlinePlayerTools(
+                this.fullscreenSurface,
+                {
+                    embeddedSupported:
+                        this.runtime.supportsEmbeddedMpv === true,
+                    read: readInfo,
+                    translate: (key) => this.inlinePlayerTranslate.instant(key),
+                    locale: () => this.inlinePlayerTranslate.currentLang || 'en',
+                    switchTo: async (player) => {
+                        this.recovery.syncSession();
+                        await this.settingsStore.updateSettings({ player });
+                        this.recoverySession.useSavedPlayer();
+                        this.recovery.clearDiagnostic();
+
+                    },
+                }
+            );
+        });
+        effect(() => {
+            this.inlinePlayerLanguageTick();
+            const info = readInfo();
+            this.inlinePlayerTools?.refresh(info);
+        });
         effect(() => this.activity.begin(this.playback()));
         effect(() => {
             const session = this.externalPlayback?.activeSession() ?? null;
@@ -416,6 +451,8 @@ export class WebPlayerViewComponent implements OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.inlinePlayerTools?.dispose();
+        this.inlinePlayerTools = null;
         this.activity.flush();
         this.liveAutoFormat.destroy();
         this.externalRecovery.destroy();

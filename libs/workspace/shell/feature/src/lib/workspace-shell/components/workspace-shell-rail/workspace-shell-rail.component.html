@@ -23,6 +23,13 @@
     }
 
     <div class="rail-footer">
+        @if (canSync()) {
+            <button type="button" class="rail-shortcut nav-item"
+                aria-label="Sync" matTooltip="Sync" matTooltipPosition="right"
+                (click)="syncCatalog.emit()">
+                <mat-icon aria-hidden="true">sync</mat-icon>
+            </button>
+        }
         @if (serverState() !== 'inactive') {
             <a
                 class="rail-shortcut nav-item rail-server"

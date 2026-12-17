@@ -82,3 +82,8 @@
         max-width: none;
     }
 }
+
+:host-context(body:has(app-embedded-mpv-player)) .app-update-notification {
+    inset: 70px auto auto 76px;
+    max-width: calc(100vw - 96px);
+}
