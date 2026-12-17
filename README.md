@@ -9,6 +9,7 @@
 - **Keep original M3U category names and order.** Category names retain their capitalization and follow the playlist's order.
 - **Read full category names.** Long labels wrap, and channel counts appear in rounded badges.
 - **Wider category and channel columns.** Resizable M3U group panes provide more room for names and logos. Channel logos remain visible in the grouped list.
+- **Search across all playlist.** Let you test all results across all playlist on the result page without switching you to playlists so you can really test all channels results
 
 ## Custom changes based on IPTVnator 0.26.0
 
