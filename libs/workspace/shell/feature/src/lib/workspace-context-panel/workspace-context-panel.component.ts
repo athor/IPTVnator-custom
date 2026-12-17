@@ -28,6 +28,7 @@ import {
     LiveLayoutSidebarStateService,
     PortalCategorySortMode,
     PortalCategorySortStateService,
+    prioritizeLiveCategories,
     sortPortalCategoryItems,
 } from '@iptvnator/portal/shared/util';
 import { XtreamStore } from '@iptvnator/portal/xtream/data-access';
@@ -419,12 +420,19 @@ export class WorkspaceContextPanelComponent {
               )
             : cats;
 
-        return sortPortalCategoryItems(
+        const sorted = sortPortalCategoryItems(
             filtered,
             this.categorySortMode(),
             (category) => this.getCategoryLabel(category),
             (category) => this.isAllCategory(category)
         );
+        return this.section() === 'live'
+            ? prioritizeLiveCategories(
+                  sorted,
+                  category => this.getCategoryLabel(category),
+                  category => this.isAllCategory(category)
+              )
+            : sorted;
     });
 
     readonly filteredStalkerCategories = computed(() => {

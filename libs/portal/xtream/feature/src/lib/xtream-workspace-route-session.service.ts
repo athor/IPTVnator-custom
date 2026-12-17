@@ -430,6 +430,11 @@ export class XtreamWorkspaceRouteSession {
             return;
         }
 
+        if (section === 'live' && !canUseCachedContent && cacheScope) {
+            canUseCachedContent = this.xtreamStore.isCachedContentScopeReady(cacheScope) ||
+                await this.xtreamStore.hasUsableOfflineCache(cacheScope);
+            if (this.destroyRef.destroyed || this.xtreamStore.playlistId() !== playlistId) return;
+        }
         if (isImportDrivenSection(section) && canUseCachedContent) {
             if (
                 cacheScope &&

@@ -10,7 +10,14 @@
 - **Read full category names.** Long labels wrap, and channel counts appear in rounded badges.
 - **Wider category and channel columns.** Resizable M3U group panes provide more room for names and logos. Channel logos remain visible in the grouped list.
 
-## Download and installation
+## Custom changes based on IPTVnator 0.26.0
+
+- Xtream Live TV lists 4K, 8K, FR, UK and US categories first, after All. Each group retains the selected sort order.
+- Live TV opens the saved catalog when available. Use Sync in the sidebar for a manual reload.
+- Global name search groups results by playlist. Play live results and manage favorites inside the search view.
+- Long channel names wrap to two lines. Update notices move to the left when embedded MPV is open.
+
+## Previous Windows release (0.25.0.2)
 
 **Windows x64:** [Download the custom ZIP](https://github.com/athor/IPTVnator-custom/releases/download/v0.25.0-custom.2/IPTVnator-custom-0.25.0.2-win-x64.zip) (about 295 MiB).
 

@@ -133,7 +133,8 @@ export class WorkspaceShellXtreamImportService {
     readonly showXtreamImportOverlay = computed(
         () =>
             this.isOverlayWanted() &&
-            (this.isOverlayImmediate() || this.localLoadDelayElapsed())
+            (this.isOverlayImmediate() ||
+                (this.routeState.currentSection() !== 'live' && this.localLoadDelayElapsed()))
     );
 
     readonly xtreamImportTitleLabel = computed(() => {

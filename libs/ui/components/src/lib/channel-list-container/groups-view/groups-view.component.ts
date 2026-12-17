@@ -32,6 +32,7 @@ import {
     SettingsStore,
 } from '@iptvnator/services';
 import {
+    prioritizeCategories,
     foldSearchText,
     Channel,
     EpgProgram,
@@ -413,11 +414,13 @@ export class GroupsViewComponent {
         );
 
         return [
-            ...sortPlaylistChannelItems(
-                groups,
-                this.groupSortMode(),
-                (group) => group.key
-            ),
+            ...(this.groupSortMode() === 'server'
+                ? prioritizeCategories(groups, (group) => group.key)
+                : sortPlaylistChannelItems(
+                      groups,
+                      this.groupSortMode(),
+                      (group) => group.key
+                  )),
         ];
     });
 
@@ -663,11 +666,13 @@ export class GroupsViewComponent {
                 })
             );
         const groups = [
-            ...sortPlaylistChannelItems(
-                rawGroups,
-                this.groupSortMode(),
-                (group) => group.key
-            ),
+            ...(this.groupSortMode() === 'server'
+                ? prioritizeCategories(rawGroups, (group) => group.key)
+                : sortPlaylistChannelItems(
+                      rawGroups,
+                      this.groupSortMode(),
+                      (group) => group.key
+                  )),
         ];
         // Lock toggles only from a lock store that was read: a draft built
         // from the empty fail-closed snapshot would, if storage recovered by

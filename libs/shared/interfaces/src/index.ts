@@ -1,3 +1,4 @@
+export * from './lib/category-priority';
 export * from './lib/app-update-channel.util';
 export * from './lib/xtream-content-selection';
 export * from './lib/xtream-history-recovery';

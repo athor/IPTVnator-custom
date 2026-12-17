@@ -1,3 +1,5 @@
+import { prioritizeCategories } from '@iptvnator/shared/interfaces';
+
 const CATEGORY_SORT_COLLATOR = new Intl.Collator(undefined, {
     numeric: true,
     sensitivity: 'base',
@@ -39,7 +41,7 @@ export function sortPortalCategoryItems<T>(
     isPinnedFirst: (item: T) => boolean = () => false
 ): readonly T[] {
     if (mode === 'server') {
-        return items;
+        return prioritizeCategories(items, getDisplayName, isPinnedFirst);
     }
 
     const pinnedItems = items.filter(isPinnedFirst);
@@ -54,4 +56,27 @@ export function sortPortalCategoryItems<T>(
             return mode === 'name-asc' ? result : -result;
         })
     );
+}
+
+/** Apply the custom Live TV order after the selected sort, keeping ties stable. */
+export function prioritizeLiveCategories<T>(
+    items: readonly T[],
+    label: (item: T) => string,
+    isAll: (item: T) => boolean
+): T[] {
+    const groups = new Map<string, T[]>();
+    for (const prefix of ['4K', '8K', 'FR', 'UK', 'US']) {
+        groups.set(prefix, []);
+    }
+    const pinned: T[] = [];
+    const other: T[] = [];
+    for (const item of items) {
+        if (isAll(item)) {
+            pinned.push(item);
+            continue;
+        }
+        const prefix = label(item).split('|', 1)[0].trim().toUpperCase();
+        (groups.get(prefix) ?? other).push(item);
+    }
+    return pinned.concat(...groups.values(), other);
 }

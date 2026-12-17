@@ -4,10 +4,23 @@ import {
     isPortalCategorySortMode,
     persistPortalCategorySortMode,
     restorePortalCategorySortMode,
+    prioritizeLiveCategories,
     sortPortalCategoryItems,
 } from './category-sort';
 
 describe('portal category sort', () => {
+    it('pins All and restores the Live TV order after sorting', () => {
+        const rows = ['UKR', 'FR| B', 'US| HD', '4K| 2', 'All', 'UK', '8K', '4K| 1', 'FR| A', 'Other'];
+        expect(prioritizeLiveCategories(rows, x => x, x => x === 'All'))
+            .toEqual(['All', '4K| 2', '4K| 1', '8K', 'FR| B', 'FR| A', 'UK', 'US| HD', 'UKR', 'Other']);
+    });
+
+    it('keeps pinned entries and stable country groups without matching partial names', () => {
+        const items = Object.freeze(['All', 'UKR', 'USA', 'UK| Sports', 'US| News', 'AFR', '|EU| FRANCE HD', 'FR| Music', '|UK| News', 'UKRAINE', 'FREE', 'AUSTRIA']);
+        expect(sortPortalCategoryItems(items, 'server', x => x, x => x === 'All'))
+            .toEqual(['All', '|EU| FRANCE HD', 'FR| Music', 'UK| Sports', '|UK| News', 'USA', 'US| News', 'UKR', 'AFR', 'UKRAINE', 'FREE', 'AUSTRIA']);
+    });
+
     beforeEach(() => {
         localStorage.removeItem(WORKSPACE_CATEGORY_SORT_STORAGE_KEY);
     });
