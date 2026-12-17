@@ -524,25 +524,11 @@
     box-shadow: none;
 }
 
-/* Volume expands inline next to the mute icon, inside the actions row —
-   never above the strip, so it needs no compositor workarounds. */
 .embedded-mpv-player__volume-inline {
     display: flex;
     align-items: center;
     gap: var(--app-space-2);
     overflow: hidden;
-    animation: embedded-mpv-volume-in 160ms ease-out;
-}
-
-@keyframes embedded-mpv-volume-in {
-    from {
-        max-width: 0;
-        opacity: 0;
-    }
-    to {
-        max-width: 200px;
-        opacity: 1;
-    }
 }
 
 .embedded-mpv-player__volume-inline .embedded-mpv-player__slider--volume {

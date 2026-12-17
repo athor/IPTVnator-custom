@@ -471,6 +471,20 @@ describe('EmbeddedMpvPlayerComponent shared controls host', () => {
         expect(togglePaused).not.toHaveBeenCalled();
     });
 
+    it('keeps the native volume slider mounted after pointer leave', () => {
+        jest.useFakeTimers();
+        const { fixture } = render('native');
+        const root = fixture.nativeElement as HTMLElement;
+        const slider = root.querySelector('.embedded-mpv-player__slider--volume');
+        expect(slider).not.toBeNull();
+        const group = root.querySelector('.embedded-mpv-player__volume-group')!;
+        group.dispatchEvent(new Event('pointerenter'));
+        group.dispatchEvent(new Event('pointerleave'));
+        jest.advanceTimersByTime(500);
+        fixture.detectChanges();
+        expect(root.querySelector('.embedded-mpv-player__slider--volume')).toBe(slider);
+    });
+
     it('clears a native volume-close timer during a frame-copy handoff', () => {
         jest.useFakeTimers();
         const { fixture, component, controller } = render('native');
