@@ -18,28 +18,6 @@
 - Global name search groups results by playlist. Play live results and manage favorites inside the search view.
 - Long channel names wrap to two lines. Update notices move to the left when embedded MPV is open.
 
-## Previous Windows release (0.25.0.2)
-
-**Windows x64:** [Download the custom ZIP](https://github.com/athor/IPTVnator-custom/releases/download/v0.25.0-custom.2/IPTVnator-custom-0.25.0.2-win-x64.zip) (about 295 MiB).
-
-![IPTVnator live channels with the inline player and program timeline](./apps/website/public/screenshots/screenshot-player.webp)
-
-Personal playlists and accounts are not included.
-An existing Windows user profile may be reused if you already have IPTVnator installed.
-
-[Release notes and SHA-256 checksums](https://github.com/athor/IPTVnator-custom/releases/tag/v0.25.0-custom.2) · [All custom releases](https://github.com/athor/IPTVnator-custom/releases)
-
-Get the latest stable desktop release from the
-[download page](https://4gray.github.io/iptvnator/download/) or
-[GitHub Releases](https://github.com/4gray/iptvnator/releases).
-
-| macOS | Windows | Linux |
-| --- | --- | --- |
-| [Apple Silicon / Intel](https://4gray.github.io/iptvnator/download/macos/) | [Installer / portable](https://4gray.github.io/iptvnator/download/windows/) | [AppImage, deb, rpm and more](https://4gray.github.io/iptvnator/download/linux/) |
-
-For package-manager commands, experimental Linux Embedded MPV support and
-nightly builds, see [Installation](docs/installation.md).
-
 ## Features
 
 - **Your sources together:** local or remote M3U/M3U8 playlists, Xtream Codes,
@@ -133,22 +111,6 @@ remote. Tested on the Dreambox DM520 and Vu+ Uno 4K SE.
   [agent workflow](docs/development/agent-workflow.md) cover contribution rules.
 - [Report a bug](https://github.com/4gray/iptvnator/issues) or join
   [Telegram](https://t.me/iptvnator) / [Bluesky](https://bsky.app/profile/iptvnator.bsky.social).
-
-## Support the project
-
-Support development through [GitHub Sponsors](https://github.com/sponsors/4gray),
-[Ko-fi](https://ko-fi.com/4gray), or a star on GitHub.
-
-## Contributors
-
-[![GitHub commit contributors](https://img.shields.io/github/contributors/4gray/iptvnator)](https://github.com/4gray/iptvnator/graphs/contributors)
-
-<details>
-<summary>Show contributors</summary>
-
-[![Contributor avatars](https://contrib.rocks/image?repo=4gray/iptvnator)](https://github.com/4gray/iptvnator/graphs/contributors)
-
-</details>
 
 ## License and trademark
 
